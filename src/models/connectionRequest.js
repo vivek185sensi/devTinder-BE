@@ -3,7 +3,7 @@ const mongoose=require("mongoose");
 
 const connectionRequestSchema = new mongoose.Schema({
     fromUserId:{type:mongoose.Schema.Types.ObjectId,required:true,ref:"user"},
-    toUserId:{type:mongoose.Schema.ObjectId,required:true},
+    toUserId:{type:mongoose.Schema.Types.ObjectId,required:true,ref:"user"},
     status:{type:String,required:true,
         enum:{
             values:["ignore","interested","accepted","rejected"],

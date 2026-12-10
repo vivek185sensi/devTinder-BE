@@ -22,23 +22,27 @@ userRouter.get("/requests/received", userAuth, async (req, res) => {
     }
 })
 
-//Get all the pending connection request for the loggedIn user
+//Get all accepted connections for the loggedIn user
 userRouter.get("/connections", userAuth, async (req, res) => {
     try {
         const id = req.user.id
         const data = await ConnectionRequestModel.find({
             $or: [{ toUserId: id, status: "accepted" }, { fromUserId: id, status: "accepted" }]
-        }).populate("fromUserId", ["name", "gender"]);
-
-        const connections = data.map((user) => {
-            if (user.fromUserId._id.toString() === id.toString()) {
-                return user.toUserId
-            }
-            return row.fromUserId
         })
+            .populate("fromUserId", ["name", "gender", "country", "email"])
+            .populate("toUserId", ["name", "gender", "country", "email"]);
+
+        const connections = data
+            .map((row) => {
+                if (row.fromUserId && row.fromUserId._id.toString() === id.toString()) {
+                    return row.toUserId
+                }
+                return row.fromUserId
+            })
+            .filter(Boolean)
         res.json({ status: true, data: connections })
     } catch (err) {
-        res.status(500).json({ status: false, message: err })
+        res.status(500).json({ status: false, message: err.message || err })
     }
 })
 

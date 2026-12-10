@@ -12,22 +12,22 @@ authRouter.post("/login", async (req, res) => {
             res.status(404).send('User Not found');
         }
         const checkPassword = await user.passwordValidate(password)
-       
+
         if (!checkPassword) {
             res.status(401).send("Invalid Email or Password")
         } else {
             const token = await user.getJwt()
             res.cookie('accessToken', token, { expires: new Date(Date.now() + 900000), httpOnly: true });
-            res.send("user login successfully");
+            res.status(200).send({ success: true, message: "user login successfully" });
         }
     } catch (err) {
         res.status(500).send('something went wrong in login ' + err)
     }
 })
 
-authRouter.post("/logout",async (req, res) => {
-    res.cookie('accessToken', null, { expires: new Date(Date.now()) });
-    res.send("user logout successfully");
+authRouter.post("/logout", async (req, res) => {
+    res.cookie('accessToken', null, { expires: new Date(0), httpOnly: true });
+    res.status(200).send({ success: true, message: "user logout successfully" })
 })
 
 
